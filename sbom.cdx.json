@@ -1,0 +1,60 @@
+{
+    "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.7",
+    "serialNumber": "urn:uuid:35cafdaf-09c4-4336-ad59-72c39f6a0ae6",
+    "version": 1,
+    "metadata": {
+        "timestamp": "2026-12-16T20:05:54Z",
+        "lifecycles": [
+            {
+                "phase": "build"
+            }
+        ],
+        "authors": [
+            {
+                "name": "Christopher Oelschläger"
+            }
+        ],
+        "component": {
+            "type": "application",
+            "bom-ref": "glossar-softwaretest@1.0",
+            "name": "Glossar - Softwaretest",
+            "version": "1.0",
+            "description": "Webbasierter Glossar-Prototyp (statische Multi-Page-Webseite mit HTML, CSS und JavaScript) zu Fachbegriffen aus dem Softwaretest, entstanden im Modul DLBECGP01.",
+            "authors": [
+                {
+                    "name": "Christopher Oelschläger"
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/chrisoel/DLBECGP01"
+                },
+                {
+                    "type": "documentation",
+                    "url": "https://github.com/chrisoel/DLBECGP01/blob/main/docs/wartungsanleitung.md"
+                }
+            ]
+        }
+    },
+    "components": [],
+    "dependencies": [
+        {
+            "ref": "glossar-softwaretest@1.0",
+            "dependsOn": []
+        }
+    ],
+    "compositions": [
+        {
+            "aggregate": "complete",
+            "assemblies": [
+                "glossar-softwaretest@1.0"
+            ],
+            "dependencies": [
+                "glossar-softwaretest@1.0"
+            ]
+        }
+    ]
+}
