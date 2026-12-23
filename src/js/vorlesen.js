@@ -45,7 +45,7 @@ Bereitgestellte Schnittstelle:
 
         button.type = "button";
         button.className = optionen.className || "read-aloud-button";
-        button.innerHTML = "&#128266;";
+        button.textContent = "🔊";
         button.setAttribute("aria-label", optionen.ariaLabel);
         button.title = optionen.title || optionen.ariaLabel;
         button.disabled = !kannVorlesen;
@@ -58,12 +58,11 @@ Bereitgestellte Schnittstelle:
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        const titleGroup = document.querySelector(".title-group");
-        const title = titleGroup ? titleGroup.querySelector("h1") : null;
+        const title = document.querySelector(".title-group h1");
         const begriffName = title ? bereinigeText(title.textContent) : "";
 
         // Auf Begriffsseiten wird der Seitentitel separat vorlesbar gemacht.
-        if (titleGroup && title && !titleGroup.querySelector(".title-read-button")) {
+        if (title) {
             title.insertAdjacentElement(
                 "afterend",
                 erstelleVorlesenButton({
@@ -80,10 +79,6 @@ Bereitgestellte Schnittstelle:
 
             // Der Definitions-Button sitzt an der H2, damit die Aktion sofort erkennbar bleibt.
             if (definitionHeading && definitionHeading.matches("h2")) {
-                if (definitionHeading.querySelector(".definition-read-button")) {
-                    return;
-                }
-
                 definitionHeading.classList.add("definition-heading");
                 definitionHeading.appendChild(
                     erstelleVorlesenButton({

@@ -121,6 +121,7 @@ describe("Navigationsgruppen", () => {
         ["Überdeckung", "Ü", "gruppe-ue"],
         ["3-Wert", "0-9", "gruppe-0-9"],
         ["#Tag", "#", "gruppe-sonderzeichen"],
+        ["ß-Test", "#", "gruppe-sonderzeichen"],
         ["", "#", "gruppe-sonderzeichen"]
     ])("„%s“ gehört zu %s mit der ID %s", async (name, gruppe, id) => {
         const { daten } = await ladeDaten();

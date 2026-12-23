@@ -9,7 +9,7 @@ Erstelldatum: 29.03.2026
 Zweck:
 - Lädt die zentrale Datei `src/begriffe.json`.
 - Bereinigt und sortiert die Glossarbegriffe für Startseite und Suche.
-- Stellt die Daten gebündelt über `window.glossarDaten` und `window.glossarDatenPromise` bereit.
+- Stellt die Daten gebündelt über `window.glossarDatenPromise` bereit.
 
 Abhängigkeiten:
 - `begriffe.json` muss per Webserver erreichbar sein.
@@ -50,7 +50,8 @@ function getGlossarGruppe(name) {
         return initial;
     }
 
-    if (/[A-Z]/.test(initial)) {
+    // Genau ein Buchstabe: Aus „ß“ wird beim Großschreiben „SS“, das ist keine Navigationsgruppe.
+    if (/^[A-Z]$/.test(initial)) {
         return initial;
     }
 
@@ -75,8 +76,8 @@ function sortiereBegriffe(begriffListe) {
     return [...begriffListe].sort((erstesElement, zweitesElement) => {
         const ersteGruppe = getGlossarGruppe(erstesElement.name);
         const zweiteGruppe = getGlossarGruppe(zweitesElement.name);
-        const ersterIndex = gruppenReihenfolge.get(ersteGruppe) ?? navigationsGruppen.length;
-        const zweiterIndex = gruppenReihenfolge.get(zweiteGruppe) ?? navigationsGruppen.length;
+        const ersterIndex = gruppenReihenfolge.get(ersteGruppe);
+        const zweiterIndex = gruppenReihenfolge.get(zweiteGruppe);
 
         if (ersterIndex !== zweiterIndex) {
             return ersterIndex - zweiterIndex;
@@ -133,7 +134,6 @@ function erstelleGlossarDaten(begriffListe, ladefehler = false) {
         begriffe: sortiereBegriffe(normalisiereBegriffe(begriffListe)),
         getGruppe: getGlossarGruppe,
         getGruppenId: getGlossarGruppenId,
-        sortiereBegriffe,
         ladefehler
     };
 }
@@ -153,15 +153,8 @@ async function ladeGlossarDaten() {
 }
 
 // Andere Skripte warten auf dieses Promise, damit die JSON nur einmal geladen wird.
-window.glossarDatenPromise = ladeGlossarDaten()
-    .then((daten) => {
-        window.glossarDaten = daten;
-        return daten;
-    })
-    .catch((error) => {
-        console.error("Fehler beim Laden der Glossardaten.", error);
+window.glossarDatenPromise = ladeGlossarDaten().catch((error) => {
+    console.error("Fehler beim Laden der Glossardaten.", error);
 
-        const fallbackDaten = erstelleGlossarDaten([], true);
-        window.glossarDaten = fallbackDaten;
-        return fallbackDaten;
-    });
+    return erstelleGlossarDaten([], true);
+});
