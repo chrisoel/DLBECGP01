@@ -30,6 +30,14 @@ describe("Kopfleiste (logo.js)", () => {
         expect(document.querySelector(".site-logo").getAttribute("href")).toBe("index.html");
         expect(document.querySelector(".footer-links a").getAttribute("href")).toBe("index.html");
     });
+
+    test("baut data-base nur als Pfad ein, nicht als HTML", async () => {
+        const { document } = await oeffneSeite(seiten.startseite, {
+            html: (quelltext) => quelltext.replaceAll('data-base=""', 'data-base=\'"><b class="fremd">\'')
+        });
+
+        expect(document.querySelector(".fremd")).toBeNull();
+    });
 });
 
 describe("Footer (footer.js)", () => {
