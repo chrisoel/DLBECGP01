@@ -24,15 +24,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const glossarDaten = await window.glossarDatenPromise;
-    const { navigation, begriffe, getGruppe, getGruppenId, sortiereBegriffe } = glossarDaten;
-    const sortierteBegriffe = sortiereBegriffe(begriffe);
-    const aktiveGruppen = new Set(sortierteBegriffe.map((begriff) => getGruppe(begriff.name)));
+    const { navigation, begriffe, getGruppe, getGruppenId } = glossarDaten;
+    const aktiveGruppen = new Set(begriffe.map((begriff) => getGruppe(begriff.name)));
     const ausgewaehlteGruppen = new Set();
-    const { kannVorlesen, erstelleVorlesenButton } = window.vorlesenHelfer;
+    const { erstelleVorlesenButton } = window.vorlesenHelfer;
 
     // Zeigt Rückmeldungen direkt im Tabellenbereich an, ohne ein separates Hinweisfeld zu benötigen.
     function renderHinweis(text) {
-        glossaryTableBody.innerHTML = "";
+        glossaryTableBody.textContent = "";
 
         const zeile = document.createElement("tr");
         const zelle = document.createElement("td");
@@ -49,7 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Baut die Tabelle jedes Mal neu auf, damit Mehrfachfilter konsistent angewendet werden.
     function renderTabelle() {
-        const sichtbareBegriffe = sortierteBegriffe.filter((begriff) => {
+        const sichtbareBegriffe = begriffe.filter((begriff) => {
             if (ausgewaehlteGruppen.size === 0) {
                 return true;
             }
@@ -57,13 +56,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             return ausgewaehlteGruppen.has(getGruppe(begriff.name));
         });
 
-        let aktuelleGruppe = "";
-        glossaryTableBody.innerHTML = "";
-
         if (sichtbareBegriffe.length === 0) {
             renderHinweis("Keine Begriffe für die aktuelle Auswahl vorhanden.");
             return;
         }
+
+        let aktuelleGruppe = "";
+        glossaryTableBody.textContent = "";
 
         sichtbareBegriffe.forEach((begriff) => {
             const gruppe = getGruppe(begriff.name);
@@ -74,7 +73,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 gruppenZeile.id = getGruppenId(gruppe);
                 gruppenZeile.className = "glossary-letter-row";
-                gruppenZelle.colSpan = 1;
+                gruppenZelle.scope = "col";
                 gruppenZelle.textContent = gruppe;
                 gruppenZeile.appendChild(gruppenZelle);
                 glossaryTableBody.appendChild(gruppenZeile);
@@ -96,7 +95,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             begriffsInhalt.className = "glossary-entry";
             link.href = begriff.link;
             link.textContent = begriff.name;
-            vorlesenButton.disabled = !kannVorlesen;
 
             begriffsInhalt.appendChild(link);
             begriffsInhalt.appendChild(vorlesenButton);
@@ -131,8 +129,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 renderTabelle();
             });
-        } else {
-            element.setAttribute("aria-disabled", "true");
         }
 
         alphabetNavigation.appendChild(element);

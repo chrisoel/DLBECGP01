@@ -1,0 +1,10 @@
+# Abgabe und Stückliste bleiben unverändert.
+docs/
+sbom.cdx.json
+
+# Die Seiten werden nach docs/wartungsanleitung.md von Hand gepflegt. Prettier würde
+# Zeilenumbrüche anders setzen als die Vorlage und die Beispiele dort; den Aufbau
+# prüft stattdessen html-validate.
+src/**/*.html
+
+package-lock.json

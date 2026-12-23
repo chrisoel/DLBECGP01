@@ -27,11 +27,16 @@ document.addEventListener("DOMContentLoaded", () => {
     footer.classList.add("page-footer");
     footer.innerHTML = `
         <p class="footer-links">
-            <a href="${basePath}index.html">Startseite</a>
-            <a href="${basePath}datenschutz.html">Datenschutz</a>
-            <a href="${basePath}impressum.html">Impressum</a>
+            <a href="index.html">Startseite</a>
+            <a href="datenschutz.html">Datenschutz</a>
+            <a href="impressum.html">Impressum</a>
         </p>
         <p class="last-modified" data-last-modified></p>
         <p class="footer-copyright">&copy; 2026 Log7-Consult GmbH. Alle Rechte vorbehalten.</p>
     `;
+
+    // Das Pfadpräfix kommt aus dem HTML und wird deshalb nur als Attributwert gesetzt, nie als Markup.
+    footer.querySelectorAll(".footer-links a").forEach((link) => {
+        link.setAttribute("href", `${basePath}${link.getAttribute("href")}`);
+    });
 });

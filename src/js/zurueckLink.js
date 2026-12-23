@@ -21,8 +21,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Mit Verlauf geht es wirklich zurück, ohne Verlauf greift einfach der normale Link zur Startseite.
+    // document.referrer zählt nicht als Verlauf: In einem neuen Tab ist er gesetzt, zurück geht es dort nicht.
     backLink.addEventListener("click", (event) => {
-        if (document.referrer || window.history.length > 1) {
+        const oeffnetNeuesFenster = event.ctrlKey || event.metaKey || event.shiftKey;
+
+        if (!oeffnetNeuesFenster && window.history.length > 1) {
             event.preventDefault();
             window.history.back();
         }

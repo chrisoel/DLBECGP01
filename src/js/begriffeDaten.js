@@ -9,7 +9,7 @@ Erstelldatum: 29.03.2026
 Zweck:
 - Lädt die zentrale Datei `src/begriffe.json`.
 - Bereinigt und sortiert die Glossarbegriffe für Startseite und Suche.
-- Stellt die Daten gebündelt über `window.glossarDaten` und `window.glossarDatenPromise` bereit.
+- Stellt die Daten gebündelt über `window.glossarDatenPromise` bereit.
 
 Abhängigkeiten:
 - `begriffe.json` muss per Webserver erreichbar sein.
@@ -17,7 +17,8 @@ Abhängigkeiten:
 */
 
 // Lädt die zentrale JSON-Datei und ergänzt sie um die gemeinsamen Hilfsfunktionen.
-const navigation = [
+// prettier-ignore
+const navigationsGruppen = [
     "A", "Ä", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
     "N", "O", "Ö", "P", "Q", "R", "S", "T", "U", "Ü", "V", "W", "X", "Y",
     "Z", "0-9", "#"
@@ -28,9 +29,7 @@ const glossarCollator = new Intl.Collator("de-DE", {
     numeric: true
 });
 
-const gruppenReihenfolge = new Map(
-    navigation.map((gruppe, index) => [gruppe, index])
-);
+const gruppenReihenfolge = new Map(navigationsGruppen.map((gruppe, index) => [gruppe, index]));
 
 const datenUrl = new URL("../begriffe.json", document.currentScript.src);
 const begriffLinkPattern = /^begriffe\/[^/?#]+\.html$/u;
@@ -51,7 +50,8 @@ function getGlossarGruppe(name) {
         return initial;
     }
 
-    if (/[A-Z]/.test(initial)) {
+    // Genau ein Buchstabe: Aus „ß“ wird beim Großschreiben „SS“, das ist keine Navigationsgruppe.
+    if (/^[A-Z]$/.test(initial)) {
         return initial;
     }
 
@@ -61,9 +61,9 @@ function getGlossarGruppe(name) {
 // Liefert eine stabile ID für Sprungmarken und Filtergruppen auf der Startseite.
 function getGlossarGruppenId(gruppe) {
     const gruppenIds = {
-        "Ä": "gruppe-ae",
-        "Ö": "gruppe-oe",
-        "Ü": "gruppe-ue",
+        Ä: "gruppe-ae",
+        Ö: "gruppe-oe",
+        Ü: "gruppe-ue",
         "0-9": "gruppe-0-9",
         "#": "gruppe-sonderzeichen"
     };
@@ -76,8 +76,8 @@ function sortiereBegriffe(begriffListe) {
     return [...begriffListe].sort((erstesElement, zweitesElement) => {
         const ersteGruppe = getGlossarGruppe(erstesElement.name);
         const zweiteGruppe = getGlossarGruppe(zweitesElement.name);
-        const ersterIndex = gruppenReihenfolge.get(ersteGruppe) ?? navigation.length;
-        const zweiterIndex = gruppenReihenfolge.get(zweiteGruppe) ?? navigation.length;
+        const ersterIndex = gruppenReihenfolge.get(ersteGruppe);
+        const zweiterIndex = gruppenReihenfolge.get(zweiteGruppe);
 
         if (ersterIndex !== zweiterIndex) {
             return ersterIndex - zweiterIndex;
@@ -98,11 +98,7 @@ function normalisiereBegriffe(begriffListe) {
     let verworfeneEintraege = 0;
 
     begriffListe.forEach((begriff) => {
-        if (
-            !begriff
-            || typeof begriff.name !== "string"
-            || typeof begriff.link !== "string"
-        ) {
+        if (!begriff || typeof begriff.name !== "string" || typeof begriff.link !== "string") {
             verworfeneEintraege += 1;
             return;
         }
@@ -118,9 +114,7 @@ function normalisiereBegriffe(begriffListe) {
         bereinigteBegriffe.push({
             name,
             link,
-            beschreibung: typeof begriff.beschreibung === "string"
-                ? begriff.beschreibung.trim()
-                : ""
+            beschreibung: typeof begriff.beschreibung === "string" ? begriff.beschreibung.trim() : ""
         });
     });
 
@@ -136,11 +130,10 @@ function normalisiereBegriffe(begriffListe) {
 // Bündelt die Rohdaten mit allen Hilfsfunktionen in einem Objekt für die übrigen Skripte.
 function erstelleGlossarDaten(begriffListe, ladefehler = false) {
     return {
-        navigation,
+        navigation: navigationsGruppen,
         begriffe: sortiereBegriffe(normalisiereBegriffe(begriffListe)),
         getGruppe: getGlossarGruppe,
         getGruppenId: getGlossarGruppenId,
-        sortiereBegriffe,
         ladefehler
     };
 }
@@ -160,15 +153,8 @@ async function ladeGlossarDaten() {
 }
 
 // Andere Skripte warten auf dieses Promise, damit die JSON nur einmal geladen wird.
-window.glossarDatenPromise = ladeGlossarDaten()
-    .then((daten) => {
-        window.glossarDaten = daten;
-        return daten;
-    })
-    .catch((error) => {
-        console.error("Fehler beim Laden der Glossardaten.", error);
+window.glossarDatenPromise = ladeGlossarDaten().catch((error) => {
+    console.error("Fehler beim Laden der Glossardaten.", error);
 
-        const fallbackDaten = erstelleGlossarDaten([], true);
-        window.glossarDaten = fallbackDaten;
-        return fallbackDaten;
-    });
+    return erstelleGlossarDaten([], true);
+});

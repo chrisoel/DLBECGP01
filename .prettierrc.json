@@ -1,0 +1,13 @@
+{
+    "tabWidth": 4,
+    "printWidth": 110,
+    "trailingComma": "none",
+    "overrides": [
+        {
+            "files": ["*.yml"],
+            "options": {
+                "tabWidth": 2
+            }
+        }
+    ]
+}

@@ -31,22 +31,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Blendet einen sichtbaren Fehlerhinweis direkt unter dem Suchfeld ein.
     function zeigeSucheFehler(text) {
-        const searchBox = searchInput.closest(".search-box");
+        const fehlerHinweis = document.createElement("p");
 
-        if (!searchBox) {
-            return;
-        }
-
-        let fehlerHinweis = searchBox.querySelector(".search-error");
-
-        if (!fehlerHinweis) {
-            fehlerHinweis = document.createElement("p");
-            fehlerHinweis.className = "search-error";
-            fehlerHinweis.setAttribute("role", "alert");
-            searchBox.appendChild(fehlerHinweis);
-        }
-
+        fehlerHinweis.className = "search-error";
+        fehlerHinweis.setAttribute("role", "alert");
         fehlerHinweis.textContent = text;
+        searchInput.parentElement.appendChild(fehlerHinweis);
     }
 
     // Die Suche wartet auf die JSON-Daten, damit Begriffe nur an einer Stelle gepflegt werden.
@@ -61,9 +51,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Gefiltert wird nur live nach dem sichtbaren Begriffsnamen.
-    searchInput.addEventListener("input", function() {
-        const query = this.value.trim().toLocaleLowerCase("de-DE");
-        resultsList.innerHTML = "";
+    function zeigeTreffer() {
+        const query = searchInput.value.trim().toLocaleLowerCase("de-DE");
+        resultsList.textContent = "";
 
         if (query.length === 0) {
             return;
@@ -83,5 +73,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             li.appendChild(link);
             resultsList.appendChild(li);
         });
-    });
+    }
+
+    searchInput.addEventListener("input", zeigeTreffer);
+
+    // Wer schon vor dem Eintreffen der Daten getippt hat, bekommt die Treffer sofort.
+    zeigeTreffer();
 });
