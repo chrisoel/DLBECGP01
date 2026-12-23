@@ -16,7 +16,7 @@ Bereitgestellte Schnittstelle:
 - `window.vorlesenHelfer.erstelleVorlesenButton(optionen)`
 */
 
-(function() {
+(function () {
     const kannVorlesen = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
     // Entfernt unnötige Zeilenumbrüche, damit die Sprachausgabe natürlicher klingt.
@@ -64,11 +64,14 @@ Bereitgestellte Schnittstelle:
 
         // Auf Begriffsseiten wird der Seitentitel separat vorlesbar gemacht.
         if (titleGroup && title && !titleGroup.querySelector(".title-read-button")) {
-            title.insertAdjacentElement("afterend", erstelleVorlesenButton({
-                text: begriffName,
-                ariaLabel: `${begriffName} vorlesen`,
-                className: "read-aloud-button title-read-button"
-            }));
+            title.insertAdjacentElement(
+                "afterend",
+                erstelleVorlesenButton({
+                    text: begriffName,
+                    ariaLabel: `${begriffName} vorlesen`,
+                    className: "read-aloud-button title-read-button"
+                })
+            );
         }
 
         document.querySelectorAll(".highlight").forEach((definition) => {
@@ -82,11 +85,13 @@ Bereitgestellte Schnittstelle:
                 }
 
                 definitionHeading.classList.add("definition-heading");
-                definitionHeading.appendChild(erstelleVorlesenButton({
-                    text: `Definition von ${begriffName}. ${definitionText}`,
-                    ariaLabel: `Definition von ${begriffName} vorlesen`,
-                    className: "read-aloud-button definition-read-button"
-                }));
+                definitionHeading.appendChild(
+                    erstelleVorlesenButton({
+                        text: `Definition von ${begriffName}. ${definitionText}`,
+                        ariaLabel: `Definition von ${begriffName} vorlesen`,
+                        className: "read-aloud-button definition-read-button"
+                    })
+                );
             }
         });
     });

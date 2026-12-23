@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Gefiltert wird nur live nach dem sichtbaren Begriffsnamen.
-    searchInput.addEventListener("input", function() {
+    searchInput.addEventListener("input", function () {
         const query = this.value.trim().toLocaleLowerCase("de-DE");
         resultsList.innerHTML = "";
 

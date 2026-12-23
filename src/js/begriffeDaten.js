@@ -17,7 +17,8 @@ Abhängigkeiten:
 */
 
 // Lädt die zentrale JSON-Datei und ergänzt sie um die gemeinsamen Hilfsfunktionen.
-const navigation = [
+// prettier-ignore
+const navigationsGruppen = [
     "A", "Ä", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
     "N", "O", "Ö", "P", "Q", "R", "S", "T", "U", "Ü", "V", "W", "X", "Y",
     "Z", "0-9", "#"
@@ -28,9 +29,7 @@ const glossarCollator = new Intl.Collator("de-DE", {
     numeric: true
 });
 
-const gruppenReihenfolge = new Map(
-    navigation.map((gruppe, index) => [gruppe, index])
-);
+const gruppenReihenfolge = new Map(navigationsGruppen.map((gruppe, index) => [gruppe, index]));
 
 const datenUrl = new URL("../begriffe.json", document.currentScript.src);
 const begriffLinkPattern = /^begriffe\/[^/?#]+\.html$/u;
@@ -61,9 +60,9 @@ function getGlossarGruppe(name) {
 // Liefert eine stabile ID für Sprungmarken und Filtergruppen auf der Startseite.
 function getGlossarGruppenId(gruppe) {
     const gruppenIds = {
-        "Ä": "gruppe-ae",
-        "Ö": "gruppe-oe",
-        "Ü": "gruppe-ue",
+        Ä: "gruppe-ae",
+        Ö: "gruppe-oe",
+        Ü: "gruppe-ue",
         "0-9": "gruppe-0-9",
         "#": "gruppe-sonderzeichen"
     };
@@ -76,8 +75,8 @@ function sortiereBegriffe(begriffListe) {
     return [...begriffListe].sort((erstesElement, zweitesElement) => {
         const ersteGruppe = getGlossarGruppe(erstesElement.name);
         const zweiteGruppe = getGlossarGruppe(zweitesElement.name);
-        const ersterIndex = gruppenReihenfolge.get(ersteGruppe) ?? navigation.length;
-        const zweiterIndex = gruppenReihenfolge.get(zweiteGruppe) ?? navigation.length;
+        const ersterIndex = gruppenReihenfolge.get(ersteGruppe) ?? navigationsGruppen.length;
+        const zweiterIndex = gruppenReihenfolge.get(zweiteGruppe) ?? navigationsGruppen.length;
 
         if (ersterIndex !== zweiterIndex) {
             return ersterIndex - zweiterIndex;
@@ -98,11 +97,7 @@ function normalisiereBegriffe(begriffListe) {
     let verworfeneEintraege = 0;
 
     begriffListe.forEach((begriff) => {
-        if (
-            !begriff
-            || typeof begriff.name !== "string"
-            || typeof begriff.link !== "string"
-        ) {
+        if (!begriff || typeof begriff.name !== "string" || typeof begriff.link !== "string") {
             verworfeneEintraege += 1;
             return;
         }
@@ -118,9 +113,7 @@ function normalisiereBegriffe(begriffListe) {
         bereinigteBegriffe.push({
             name,
             link,
-            beschreibung: typeof begriff.beschreibung === "string"
-                ? begriff.beschreibung.trim()
-                : ""
+            beschreibung: typeof begriff.beschreibung === "string" ? begriff.beschreibung.trim() : ""
         });
     });
 
@@ -136,7 +129,7 @@ function normalisiereBegriffe(begriffListe) {
 // Bündelt die Rohdaten mit allen Hilfsfunktionen in einem Objekt für die übrigen Skripte.
 function erstelleGlossarDaten(begriffListe, ladefehler = false) {
     return {
-        navigation,
+        navigation: navigationsGruppen,
         begriffe: sortiereBegriffe(normalisiereBegriffe(begriffListe)),
         getGruppe: getGlossarGruppe,
         getGruppenId: getGlossarGruppenId,
