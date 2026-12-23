@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <img class="site-logo-image" alt="Log7-Consult">
         </a>
         <div class="search-box">
-            <input type="text" id="search" placeholder="Begriff suchen..." autocomplete="off">
+            <input type="text" id="search" placeholder="Begriff suchen..." aria-label="Begriff suchen" autocomplete="off">
             <ul id="results"></ul>
         </div>
     `;

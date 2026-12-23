@@ -73,6 +73,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 gruppenZeile.id = getGruppenId(gruppe);
                 gruppenZeile.className = "glossary-letter-row";
+                gruppenZelle.scope = "col";
                 gruppenZelle.textContent = gruppe;
                 gruppenZeile.appendChild(gruppenZelle);
                 glossaryTableBody.appendChild(gruppenZeile);
@@ -128,8 +129,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 renderTabelle();
             });
-        } else {
-            element.setAttribute("aria-disabled", "true");
         }
 
         alphabetNavigation.appendChild(element);
