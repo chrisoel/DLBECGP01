@@ -33,6 +33,23 @@ describe("Zurück-Link", () => {
         expect(await klickeZurueck({ verlauf: false })).toEqual({ folgtDemLink: true, zurueckAufgerufen: 0 });
     });
 
+    test("führt in einem neu geöffneten Tab zur Startseite, obwohl es einen Referrer gibt", async () => {
+        expect(await klickeZurueck({ verlauf: false, referrer: "https://example.org/" })).toEqual({
+            folgtDemLink: true,
+            zurueckAufgerufen: 0
+        });
+    });
+
+    test.each(["ctrlKey", "metaKey", "shiftKey"])(
+        "überlässt Klicks mit %s dem Browser (neuer Tab oder neues Fenster)",
+        async (taste) => {
+            expect(await klickeZurueck({ verlauf: true, taste: { [taste]: true } })).toEqual({
+                folgtDemLink: true,
+                zurueckAufgerufen: 0
+            });
+        }
+    );
+
     test("bleibt auf Seiten ohne Zurück-Link still", async () => {
         const { skriptfehler } = await oeffneSeite(seiten.begriff, {
             html: (quelltext) => quelltext.replace(" data-back-link", "")
