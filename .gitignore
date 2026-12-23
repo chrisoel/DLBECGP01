@@ -17,3 +17,7 @@
 # IDEs
 .idea/
 .vscode/
+
+# Node.js (nur Entwicklungswerkzeuge)
+node_modules/
+coverage/
