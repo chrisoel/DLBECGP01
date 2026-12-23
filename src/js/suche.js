@@ -61,8 +61,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Gefiltert wird nur live nach dem sichtbaren Begriffsnamen.
-    searchInput.addEventListener("input", function () {
-        const query = this.value.trim().toLocaleLowerCase("de-DE");
+    function zeigeTreffer() {
+        const query = searchInput.value.trim().toLocaleLowerCase("de-DE");
         resultsList.innerHTML = "";
 
         if (query.length === 0) {
@@ -83,5 +83,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             li.appendChild(link);
             resultsList.appendChild(li);
         });
-    });
+    }
+
+    searchInput.addEventListener("input", zeigeTreffer);
+
+    // Wer schon vor dem Eintreffen der Daten getippt hat, bekommt die Treffer sofort.
+    zeigeTreffer();
 });

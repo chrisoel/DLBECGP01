@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { antworteMit, oeffneSeite, seiten, texte } from "./hilfen/seite.js";
+import { antworteMit, datenVerarbeitet, ladeVonPlatte, oeffneSeite, seiten, texte } from "./hilfen/seite.js";
 
 function tippe({ window, document }, text) {
     const feld = document.getElementById("search");
@@ -22,6 +22,24 @@ describe("Suche", () => {
         expect(treffer(seite)).toEqual(["Testbasis"]);
         tippe(seite, "   ");
         expect(treffer(seite)).toEqual([]);
+    });
+
+    test("berücksichtigt Text, der vor dem Eintreffen der Glossardaten getippt wurde", async () => {
+        let gibDatenFrei;
+        const freigabe = new Promise((resolve) => (gibDatenFrei = resolve));
+        const seite = await oeffneSeite(seiten.startseite, {
+            fetch: async (url) => {
+                await freigabe;
+                return ladeVonPlatte(url);
+            },
+            warten: false
+        });
+
+        tippe(seite, "testfall");
+        expect(treffer(seite)).toEqual([]);
+        gibDatenFrei();
+        await datenVerarbeitet(seite.window);
+        expect(treffer(seite)).toEqual(["Testfall"]);
     });
 
     test("ignoriert Groß- und Kleinschreibung, auch bei Umlauten, und findet Wortteile", async () => {
